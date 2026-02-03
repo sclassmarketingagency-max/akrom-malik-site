@@ -2,225 +2,823 @@
 <html lang="uz">
 <head>
   <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
   <title>Akrom Malik — Rasmiy sayt</title>
-
+  <meta name="description" content="Rasmiy sayt va raqamli kutubxona: kitoblar, she’rlar, maqolalar, premium kontent. Liquid Glass + S-Class palette."/>
   <style>
     :root{
+      /* ===== S-Class palette ===== */
       --beige:#ecd4bd;
-      --beige2:#e6c7aa;
+      --beige-2:#e6c7aa;
 
-      --bg0:#002b2e;
-      --bg1:#031b1e;
+      --deep:#002b2e;
+      --deep-2:#031b1e;
 
       --text:#f2f2f2;
       --muted:rgba(255,255,255,.72);
+      --muted2:rgba(255,255,255,.55);
+
+      /* ===== Glass ===== */
+      --glassA:rgba(255,255,255,.16);
+      --glassB:rgba(255,255,255,.05);
+      --stroke:rgba(255,255,255,.22);
+      --stroke2:rgba(255,255,255,.35);
+
+      /* Motion toggle */
+      --motion: 1; /* 1=on, 0=off */
     }
 
-    *{box-sizing:border-box;}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
     body{
       margin:0;
-      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      font-family: system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Arial;
       color:var(--text);
-
       background:
         radial-gradient(1200px 800px at 10% -10%, rgba(236,212,189,.22), transparent 60%),
         radial-gradient(900px 600px at 90% 10%, rgba(0,120,120,.35), transparent 55%),
         radial-gradient(700px 500px at 50% 120%, rgba(255,255,255,.08), transparent 60%),
-        linear-gradient(180deg,var(--bg0),var(--bg1));
-
+        linear-gradient(180deg, var(--deep), var(--deep-2));
       min-height:100vh;
       overflow-x:hidden;
     }
 
     /* Grain */
-    body:after{
-      content:"";
-      position:fixed;
-      inset:0;
+    .grain{
+      position:fixed; inset:0;
       pointer-events:none;
-      opacity:.08;
+      opacity:.085;
       mix-blend-mode:overlay;
       background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+      z-index:1;
     }
 
-    /* Glass */
+    /* Background layers wrapper */
+    .bg{
+      position:fixed; inset:0;
+      z-index:0;
+      overflow:hidden;
+    }
+
+    /* Soft blooms (like studio sites) */
+    .bloom{
+      position:absolute; border-radius:999px;
+      filter: blur(70px);
+      opacity:.9;
+      transform: translate3d(0,0,0);
+    }
+    .bloom.one{ width:720px; height:720px; left:-240px; top:-260px; background: rgba(236,212,189,.22); }
+    .bloom.two{ width:680px; height:680px; right:-260px; top:-160px; background: rgba(0,120,120,.30); }
+    .bloom.three{ width:820px; height:820px; left:15%; bottom:-420px; background: rgba(255,255,255,.10); }
+
+    /* Miniature layers (replace images when ready) */
+    .mini{
+      position:absolute; inset:-10%;
+      background-size:cover;
+      background-position:center;
+      opacity:.12;
+      mix-blend-mode:screen;
+      transform: translate3d(0,0,0);
+      filter: saturate(115%);
+      will-change: transform;
+    }
+    .mini.blur1{ filter: blur(1px) saturate(115%); opacity:.11; }
+    .mini.blur2{ filter: blur(2px) saturate(112%); opacity:.10; }
+    .mini.blur3{ filter: blur(3px) saturate(110%); opacity:.085; }
+
+    /* Vignette for readability */
+    .vignette{
+      position:absolute; inset:0;
+      background:
+        radial-gradient(1200px 700px at 50% 18%, rgba(0,0,0,0.08), rgba(0,0,0,0.60) 62%, rgba(0,0,0,0.82)),
+        radial-gradient(900px 520px at 10% 92%, rgba(0,0,0,0.28), rgba(0,0,0,0.84));
+      pointer-events:none;
+    }
+
+    /* ===== Liquid Glass components ===== */
     .glass{
-      background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05));
-      border:1px solid rgba(255,255,255,.22);
-      box-shadow:0 30px 80px rgba(0,0,0,.45),
-                 inset 0 1px 0 rgba(255,255,255,.20);
-      backdrop-filter:blur(18px) saturate(160%);
-      -webkit-backdrop-filter:blur(18px) saturate(160%);
+      position:relative;
+      background: linear-gradient(180deg, var(--glassA), var(--glassB));
+      border:1px solid var(--stroke);
+      box-shadow:
+        0 30px 85px rgba(0,0,0,.45),
+        inset 0 1px 0 rgba(255,255,255,.22);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
       border-radius:26px;
+      overflow:hidden;
+    }
+    .glass:before{
+      content:"";
+      position:absolute; inset:-1px;
+      background: radial-gradient(520px 180px at 18% 0%, rgba(255,255,255,.28), transparent 60%);
+      opacity:.55;
+      pointer-events:none;
+    }
+    .glass:after{
+      content:"";
+      position:absolute; inset:-1px;
+      border-radius:inherit;
+      background: linear-gradient(120deg, transparent 25%, rgba(255,255,255,.28), transparent 70%);
+      opacity:.18;
+      pointer-events:none;
+    }
+
+    .glass-weak{
+      background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04));
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:
+        0 18px 55px rgba(0,0,0,.28),
+        inset 0 1px 0 rgba(255,255,255,.14);
+      backdrop-filter: blur(14px) saturate(155%);
+      -webkit-backdrop-filter: blur(14px) saturate(155%);
+      border-radius:22px;
     }
 
     .chip{
-      display:inline-block;
-      padding:7px 12px;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
       border-radius:999px;
       border:1px solid rgba(255,255,255,.14);
-      background:rgba(255,255,255,.06);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.78);
       font-size:12px;
-      color:rgba(255,255,255,.8);
+      line-height:1;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      user-select:none;
     }
 
-    .nav{
-      position:fixed;
-      top:16px;
-      left:0;
-      right:0;
-      z-index:10;
+    /* Layout */
+    .container{ max-width:1100px; margin:0 auto; padding:0 16px; }
+    .topbar{
+      position:fixed; left:0; right:0; top:16px;
+      z-index:50;
       display:flex;
       justify-content:center;
       padding:0 14px;
     }
-    .navbox{
+    .nav{
       width:100%;
       max-width:1100px;
       display:flex;
-      justify-content:space-between;
       align-items:center;
-      padding:14px 18px;
+      justify-content:space-between;
+      gap:12px;
+      padding:14px 16px;
     }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:220px;
+    }
+    .logo{
+      width:38px; height:38px;
+      display:grid; place-items:center;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.9);
+      font-weight:800;
+      letter-spacing:.02em;
+    }
+    .brand .t1{ font-weight:800; }
+    .brand .t2{ font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:rgba(255,255,255,.55); margin-top:2px; }
 
-    .btn{
-      background:var(--beige);
-      color:#142b2c;
-      font-weight:700;
-      padding:10px 16px;
-      border-radius:18px;
+    .navlinks{
+      display:flex; gap:8px;
+      align-items:center;
+      flex:1;
+      justify-content:center;
+    }
+    .navlinks a{
       text-decoration:none;
-      transition:.15s;
+      color: rgba(255,255,255,.72);
+      font-size:14px;
+      padding:10px 12px;
+      border-radius:16px;
+      transition: .15s ease;
     }
-    .btn:hover{background:var(--beige2);}
-
-    .wrap{
-      max-width:1100px;
-      margin:auto;
-      padding:130px 16px 60px;
+    .navlinks a:hover{ color:#fff; background: rgba(255,255,255,.06); }
+    @media (max-width:860px){
+      .navlinks{ display:none; }
     }
 
+    .actions{ display:flex; gap:10px; align-items:center; }
+    .btn{
+      text-decoration:none;
+      display:inline-flex; align-items:center; justify-content:center;
+      height:40px;
+      padding:0 14px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.86);
+      font-weight:800;
+      font-size:13px;
+      transition:.15s ease;
+      user-select:none;
+    }
+    .btn:hover{ background: rgba(255,255,255,.10); color:#fff; }
+    .btn.primary{
+      background: var(--beige);
+      color:#142b2c;
+      border-color: rgba(236,212,189,.65);
+    }
+    .btn.primary:hover{ background: var(--beige-2); }
+    .btn.toggle{
+      gap:8px;
+      padding:0 12px;
+    }
+    .dot{
+      width:10px; height:10px;
+      border-radius:999px;
+      background: rgba(255,255,255,.35);
+      box-shadow: 0 0 0 4px rgba(255,255,255,.08);
+    }
+    .dot.on{ background: rgba(236,212,189,.95); box-shadow: 0 0 0 4px rgba(236,212,189,.18); }
+
+    /* Hero */
+    .hero{
+      padding-top:130px;
+      padding-bottom:70px;
+    }
+    .kicker{
+      font-size:12px;
+      letter-spacing:.32em;
+      text-transform:uppercase;
+      color: rgba(255,255,255,.65);
+    }
     h1{
+      margin:14px 0 0;
       font-size:56px;
-      line-height:1.05;
-      margin:0;
+      line-height:1.02;
+      letter-spacing:-.02em;
     }
-
-    p{
-      max-width:650px;
+    @media (max-width:560px){
+      h1{ font-size:40px; }
+    }
+    .subline{
+      margin-top:10px;
       font-size:18px;
       line-height:1.5;
-      color:rgba(255,255,255,.75);
+      color: rgba(255,255,255,.76);
+      max-width:720px;
     }
 
+    .ctaRow{
+      margin-top:24px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .ctaBig{
+      height:48px;
+      padding:0 18px;
+      border-radius:18px;
+      font-size:14px;
+    }
+
+    .metaRow{
+      margin-top:18px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      color: rgba(255,255,255,.55);
+      font-size:12px;
+    }
+
+    /* Sections */
+    .section{
+      padding:30px 0 0;
+    }
+    .sectionHead{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:14px;
+    }
+    .sectionTitle{
+      font-size:28px;
+      font-weight:900;
+      letter-spacing:-.01em;
+      margin:0;
+    }
+    .sectionDesc{
+      color: rgba(255,255,255,.72);
+      margin-top:8px;
+      max-width:720px;
+    }
+    .seeAll{
+      text-decoration:none;
+      color: rgba(255,255,255,.65);
+      font-size:14px;
+      padding:10px 12px;
+      border-radius:16px;
+      transition:.15s ease;
+      user-select:none;
+    }
+    .seeAll:hover{ color:#fff; background: rgba(255,255,255,.06); }
+
+    /* Cards grid */
     .grid{
       display:grid;
-      grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
-      gap:18px;
-      margin-top:50px;
+      grid-template-columns:repeat(2, minmax(0, 1fr));
+      gap:14px;
+      margin-top:14px;
     }
-
+    @media (max-width:860px){
+      .grid{ grid-template-columns:1fr; }
+    }
     .card{
-      padding:22px;
-      position:relative;
-      overflow:hidden;
+      padding:20px;
+      border-radius:26px;
     }
-
+    .tag{
+      font-size:11px;
+      letter-spacing:.28em;
+      text-transform:uppercase;
+      color: rgba(255,255,255,.60);
+    }
     .card h3{
       margin:10px 0 0;
       font-size:20px;
+      letter-spacing:-.01em;
     }
-
     .card p{
-      font-size:14px;
       margin-top:10px;
-      color:rgba(255,255,255,.72);
+      color: rgba(255,255,255,.74);
+      font-size:14px;
+      line-height:1.55;
+    }
+    .card .chips{
+      margin-top:14px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
     }
 
+    /* Premium banner */
+    .banner{
+      margin-top:18px;
+      padding:18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+    }
+    .banner .b1{ font-weight:900; font-size:16px; }
+    .banner .b2{ color: rgba(255,255,255,.72); font-size:13px; margin-top:6px; max-width:720px; }
+
+    /* Footer */
     footer{
-      margin-top:80px;
-      padding:30px;
-      text-align:center;
-      color:rgba(255,255,255,.55);
-      font-size:13px;
+      padding:34px 0 60px;
+      margin-top:40px;
+    }
+    .foot{
+      padding:18px;
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .foot small{ color: rgba(255,255,255,.60); }
+    .foot a{
+      text-decoration:none;
+      color: rgba(255,255,255,.70);
+      padding:10px 12px;
+      border-radius:16px;
+      transition:.15s ease;
+    }
+    .foot a:hover{ color:#fff; background: rgba(255,255,255,.06); }
+
+    /* Fade in (motion controlled) */
+    .reveal{
+      opacity:0;
+      transform: translateY(14px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.show{
+      opacity:1;
+      transform: translateY(0);
+    }
+    /* if motion off -> show instantly */
+    body.motion-off .reveal{ opacity:1; transform:none; transition:none; }
+
+    /* Reduce motion preference */
+    @media (prefers-reduced-motion: reduce){
+      .reveal{ opacity:1; transform:none; transition:none; }
     }
   </style>
 </head>
 
 <body>
+  <!-- Background -->
+  <div class="bg" aria-hidden="true">
+    <div class="bloom one"></div>
+    <div class="bloom two"></div>
+    <div class="bloom three"></div>
 
-  <!-- NAV -->
-  <div class="nav">
-    <div class="navbox glass">
-      <div>
-        <b>Akrom Malik</b><br>
-        <span style="font-size:12px;color:rgba(255,255,255,.55);letter-spacing:.2em;">
-          RASMIY SAYT
-        </span>
+    <!-- Miniatures: REPLACE these file paths with your real miniatures -->
+    <!-- Put files in repo: /assets/navoi/mini-1.webp ... -->
+    <div class="mini" id="layer1" style="background-image:url('assets/navoi/mini-1.webp')"></div>
+    <div class="mini blur1" id="layer2" style="background-image:url('assets/navoi/mini-2.webp')"></div>
+    <div class="mini blur2" id="layer3" style="background-image:url('assets/navoi/mini-3.webp')"></div>
+    <div class="mini blur3" id="layer4" style="background-image:url('assets/navoi/mini-4.webp')"></div>
+
+    <div class="vignette"></div>
+  </div>
+
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="nav glass">
+      <div class="brand">
+        <div class="logo">AM</div>
+        <div>
+          <div class="t1">Akrom Malik</div>
+          <div class="t2">Rasmiy sayt</div>
+        </div>
       </div>
 
-      <a class="btn" href="#books">Kutubxona</a>
+      <div class="navlinks">
+        <a href="#asars">Asarlar</a>
+        <a href="#sherlar">She’rlar</a>
+        <a href="#maqolalar">Maqolalar</a>
+        <a href="#premium">Premium</a>
+        <a href="#aloqa">Aloqa</a>
+      </div>
+
+      <div class="actions">
+        <button class="btn toggle" id="motionBtn" type="button" aria-label="Motion toggle">
+          <span class="dot on" id="motionDot"></span>
+          <span id="motionText">Motion: On</span>
+        </button>
+        <a class="btn primary" href="#premium">Kutubxonaga kirish</a>
+      </div>
     </div>
   </div>
 
-  <!-- HERO -->
-  <div class="wrap">
-    <div>
-      <div style="letter-spacing:.3em;font-size:12px;color:rgba(255,255,255,.65);">
-        INNOVATIVE • DIGITAL • LITERATURE
-      </div>
-
+  <!-- Content -->
+  <main class="container">
+    <!-- HERO -->
+    <section class="hero reveal">
+      <div class="kicker">innovative • digital • literature</div>
       <h1>
-        Rasmiy sayt va<br>
+        Rasmiy sayt va<br/>
         raqamli kutubxona.
       </h1>
-
-      <p>
-        PDF o‘qish, Audio tinglash, Premium postlar.
-        S-Class ranglarida Liquid Glass dizayn.
-      </p>
-
-      <div style="margin-top:20px;">
-        <span class="chip">SSR/SEO</span>
-        <span class="chip">PDF viewer</span>
-        <span class="chip">Audio streaming</span>
-      </div>
-    </div>
-
-    <!-- GRID -->
-    <div class="grid" id="books">
-
-      <div class="card glass">
-        <span class="chip">Books</span>
-        <h3>Kitoblar katalogi</h3>
-        <p>Muqova, tavsif, PDF + Audio formatlar. Sotib olgandan keyin ochiladi.</p>
+      <div class="subline">
+        PDF o‘qish, Audio tinglash, Premium postlar — hammasi bitta premium interfeysda.
+        Liquid Glass estetika + S-Class ranglari + fon’da Navoiy miniaturalari.
       </div>
 
-      <div class="card glass">
-        <span class="chip">Poetry</span>
-        <h3>She’rlar hub</h3>
-        <p>Kategoriya, teglar, qidiruv va audio o‘qish imkoniyati.</p>
+      <div class="ctaRow">
+        <a class="btn primary ctaBig" href="#asars">Kitoblar katalogi</a>
+        <a class="btn ctaBig" href="#premium">Premium’ni ko‘rish</a>
+        <span class="chip">PDF viewer (no-download)</span>
+        <span class="chip">Audio streaming (HLS)</span>
+        <span class="chip">Paywall</span>
       </div>
 
-      <div class="card glass">
-        <span class="chip">Articles</span>
-        <h3>Maqolalar</h3>
-        <p>Navoiyshunoslik sharhlari va SEO maqolalar platformasi.</p>
+      <div class="metaRow">
+        <span>• Minimal UI</span>
+        <span>• O‘qishga qulay tipografiya</span>
+        <span>• SEO maqolalar</span>
+      </div>
+    </section>
+
+    <!-- SECTION: Asarlar -->
+    <section id="asars" class="section reveal">
+      <div class="sectionHead">
+        <div>
+          <h2 class="sectionTitle">Asarlar & Kitoblar</h2>
+          <div class="sectionDesc">
+            Katalog: muqova, tavsif, formatlar (PDF/Audio/Bundle), sotib olgandan keyin “My Library”.
+          </div>
+        </div>
+        <a class="seeAll" href="#premium">Hammasini ko‘rish →</a>
       </div>
 
-      <div class="card glass">
-        <span class="chip">Premium</span>
-        <h3>Yopiq postlar</h3>
-        <p>Obuna orqali ochiladigan eksklyuziv kontent: boblar, kundalik, audio.</p>
+      <div class="grid">
+        <div class="glass card">
+          <div class="tag">books</div>
+          <h3>Kitoblar katalogi</h3>
+          <p>Premium landing-card: qisqa teaser + “Sotib olish” oqimi + o‘qish/tinglash paneli.</p>
+          <div class="chips">
+            <span class="chip">Muqova</span><span class="chip">Teaser</span><span class="chip">Purchase</span>
+          </div>
+        </div>
+
+        <div class="glass card">
+          <div class="tag">library</div>
+          <h3>My Library</h3>
+          <p>Foydalanuvchi sotib olgan kitoblar: PDF viewer + audio player. (Yuklab olish tugmasiz.)</p>
+          <div class="chips">
+            <span class="chip">Login</span><span class="chip">Viewer</span><span class="chip">Streaming</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: Sherlar -->
+    <section id="sherlar" class="section reveal">
+      <div class="sectionHead">
+        <div>
+          <h2 class="sectionTitle">She’rlar</h2>
+          <div class="sectionDesc">
+            O‘qish tajribasi: katta satr oralig‘i, minimal chalg‘ituvchi elementlar, kategoriya + teglar.
+          </div>
+        </div>
+        <a class="seeAll" href="#aloqa">Taklif berish →</a>
       </div>
 
-    </div>
+      <div class="grid">
+        <div class="glass card">
+          <div class="tag">poetry</div>
+          <h3>Reading mode</h3>
+          <p>She’r sahifalari “book-like” ko‘rinishda: font, spacing, dark vibe va tez yuklanish.</p>
+          <div class="chips">
+            <span class="chip">Categories</span><span class="chip">Tags</span><span class="chip">Search</span>
+          </div>
+        </div>
 
-    <footer class="glass">
-      © 2026 Akrom Malik — Rasmiy sayt • Liquid Glass / S-Class palette
+        <div class="glass card">
+          <div class="tag">audio</div>
+          <h3>Audio o‘qish</h3>
+          <p>Professional audio: playlist, speed, timer. Kontent himoyasi: token + streaming.</p>
+          <div class="chips">
+            <span class="chip">Player</span><span class="chip">Speed</span><span class="chip">Timer</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: Maqolalar -->
+    <section id="maqolalar" class="section reveal">
+      <div class="sectionHead">
+        <div>
+          <h2 class="sectionTitle">Maqolalar & Navoiyshunoslik</h2>
+          <div class="sectionDesc">
+            SEO uchun strukturali maqolalar: seriyalar, “related posts”, OG-image, tezkor indeks.
+          </div>
+        </div>
+        <a class="seeAll" href="#premium">Premium tahlillar →</a>
+      </div>
+
+      <div class="grid">
+        <div class="glass card">
+          <div class="tag">articles</div>
+          <h3>Seriyalar</h3>
+          <p>Maqolalarni seriyalarga bo‘lish: “1-qism, 2-qism…” va o‘quvchi oqimini ushlab turish.</p>
+          <div class="chips">
+            <span class="chip">Series</span><span class="chip">OG</span><span class="chip">SEO</span>
+          </div>
+        </div>
+
+        <div class="glass card">
+          <div class="tag">tools</div>
+          <h3>Qidiruv & filtrlash</h3>
+          <p>Teglar, mavzular, sana, muallif bo‘yicha. “Minimal UI”da juda kuchli feature.</p>
+          <div class="chips">
+            <span class="chip">Tags</span><span class="chip">Filters</span><span class="chip">Search</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: Premium -->
+    <section id="premium" class="section reveal">
+      <div class="sectionHead">
+        <div>
+          <h2 class="sectionTitle">Premium (Yopiq kontent)</h2>
+          <div class="sectionDesc">
+            Obuna yoki pay-per-post. Teaser preview + “Unlock” oqimi. (Hozir demo.)
+          </div>
+        </div>
+        <a class="seeAll" href="#aloqa">Hamkorlik →</a>
+      </div>
+
+      <div class="glass banner">
+        <div>
+          <div class="b1">Inner Circle: boblar, kundalik, audio sharhlar</div>
+          <div class="b2">
+            Himoya: PDF viewer (signed token) + watermark; Audio — streaming segments; access log.
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn primary" href="#aloqa">Obuna (demo)</a>
+          <a class="btn" href="#asars">Tariflar (demo)</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: Aloqa -->
+    <section id="aloqa" class="section reveal">
+      <div class="sectionHead">
+        <div>
+          <h2 class="sectionTitle">Aloqa</h2>
+          <div class="sectionDesc">
+            Nashriyot, hamkorlik yoki platforma bo‘yicha takliflar uchun.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="glass card">
+          <div class="tag">contact</div>
+          <h3>Email / Telegram</h3>
+          <p style="margin-bottom:0">
+            Email: <span style="color:rgba(255,255,255,.92); font-weight:800;">hello@akrommalik.uz</span><br/>
+            Telegram: <span style="color:rgba(255,255,255,.92); font-weight:800;">@akrommalik</span>
+          </p>
+          <div class="chips">
+            <span class="chip">Partnership</span><span class="chip">Publishing</span><span class="chip">Media</span>
+          </div>
+        </div>
+
+        <div class="glass card">
+          <div class="tag">form</div>
+          <h3>Xabar qoldirish</h3>
+          <p>Bu demo: button bosilganda faqat toast chiqadi (backend yo‘q).</p>
+
+          <div style="display:grid; gap:10px; margin-top:12px;">
+            <input id="name" placeholder="Ismingiz" style="height:46px;border-radius:18px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;padding:0 14px;outline:none;backdrop-filter:blur(10px)"/>
+            <input id="contact" placeholder="Telefon yoki email" style="height:46px;border-radius:18px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;padding:0 14px;outline:none;backdrop-filter:blur(10px)"/>
+            <textarea id="msg" placeholder="Xabar" style="min-height:96px;border-radius:18px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;padding:12px 14px;outline:none;resize:vertical;backdrop-filter:blur(10px)"></textarea>
+            <button class="btn primary" id="sendMsg" type="button" style="height:46px;border-radius:18px;width:100%;">
+              Yuborish (demo)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="reveal">
+      <div class="glass foot">
+        <small>© <span id="yr"></span> Akrom Malik — Rasmiy sayt • Liquid Glass / S-Class palette</small>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <a href="#asars">Katalog</a>
+          <a href="#premium">Premium</a>
+          <a href="#aloqa">Aloqa</a>
+        </div>
+      </div>
     </footer>
-  </div>
 
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" style="
+    position:fixed; left:50%; bottom:22px;
+    transform:translateX(-50%);
+    background:rgba(0,0,0,.45);
+    border:1px solid rgba(255,255,255,.20);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color:#fff;
+    padding:10px 12px;
+    border-radius:14px;
+    font-size:13px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;
+    z-index:9999;
+    max-width:min(520px,calc(100% - 24px));
+  "></div>
+
+<script>
+  // ===== Helpers
+  const $ = (s)=>document.querySelector(s);
+  const toastEl = $("#toast");
+  let toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.style.opacity = "1";
+    toastEl.style.transform = "translateX(-50%) translateY(-6px)";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>{
+      toastEl.style.opacity = "0";
+      toastEl.style.transform = "translateX(-50%) translateY(0)";
+    }, 1700);
+  }
+
+  // ===== Footer year
+  $("#yr").textContent = new Date().getFullYear();
+
+  // ===== Reveal on scroll
+  const reveals = Array.from(document.querySelectorAll(".reveal"));
+  const io = new IntersectionObserver((entries)=>{
+    for(const e of entries){
+      if(e.isIntersecting) e.target.classList.add("show");
+    }
+  }, { threshold: 0.12 });
+  reveals.forEach(x=>io.observe(x));
+
+  // ===== Motion toggle
+  const motionBtn = $("#motionBtn");
+  const motionText = $("#motionText");
+  const motionDot = $("#motionDot");
+  let motionOn = true;
+
+  function setMotion(on){
+    motionOn = !!on;
+    document.body.classList.toggle("motion-off", !motionOn);
+    motionText.textContent = motionOn ? "Motion: On" : "Motion: Off";
+    motionDot.classList.toggle("on", motionOn);
+    // When off -> reset transforms
+    if(!motionOn){
+      resetParallax();
+    }
+  }
+  motionBtn.addEventListener("click", ()=>{
+    setMotion(!motionOn);
+    toast(motionOn ? "Animatsiya yoqildi" : "Animatsiya o‘chirildi");
+  });
+
+  // ===== Parallax (mouse + touch)
+  const l1 = $("#layer1"), l2 = $("#layer2"), l3 = $("#layer3"), l4 = $("#layer4");
+  const depths = [
+    { el:l1, d: 10 },
+    { el:l2, d: 18 },
+    { el:l3, d: 26 },
+    { el:l4, d: 34 },
+  ];
+
+  let targetX = 0, targetY = 0;
+  let currentX = 0, currentY = 0;
+
+  function applyParallax(){
+    // easing
+    currentX += (targetX - currentX) * 0.08;
+    currentY += (targetY - currentY) * 0.08;
+
+    for(const it of depths){
+      if(!it.el) continue;
+      const x = -currentX * it.d;
+      const y = -currentY * it.d;
+      it.el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    }
+  }
+
+  function resetParallax(){
+    targetX = targetY = currentX = currentY = 0;
+    for(const it of depths){
+      if(it.el) it.el.style.transform = "translate3d(0,0,0)";
+    }
+  }
+
+  function onMove(clientX, clientY){
+    const x = (clientX / window.innerWidth - 0.5) * 2; // -1..1
+    const y = (clientY / window.innerHeight - 0.5) * 2;
+    targetX = x;
+    targetY = y;
+  }
+
+  window.addEventListener("mousemove", (e)=>{
+    if(!motionOn) return;
+    onMove(e.clientX, e.clientY);
+  }, { passive:true });
+
+  window.addEventListener("touchmove", (e)=>{
+    if(!motionOn) return;
+    const t = e.touches && e.touches[0];
+    if(!t) return;
+    onMove(t.clientX, t.clientY);
+  }, { passive:true });
+
+  // RAF loop
+  function tick(){
+    if(motionOn) applyParallax();
+    requestAnimationFrame(tick);
+  }
+  tick();
+
+  // ===== Demo send message
+  $("#sendMsg").addEventListener("click", ()=>{
+    toast("Demo: xabar yuborildi (backend ulanmagan).");
+  });
+
+  // ===== Start
+  setMotion(true);
+
+  // If images not found -> keep it clean (hide layers after 1s if broken)
+  // This avoids ugly “missing image” effects on some browsers.
+  setTimeout(()=>{
+    const test = new Image();
+    test.onload = ()=>{};
+    test.onerror = ()=>{
+      // If first layer fails, hide all mini layers
+      [l1,l2,l3,l4].forEach(x=>{ if(x) x.style.display="none"; });
+    };
+    test.src = "assets/navoi/mini-1.webp";
+  }, 800);
+</script>
 </body>
 </html>
